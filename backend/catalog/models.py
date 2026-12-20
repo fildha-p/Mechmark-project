@@ -147,6 +147,8 @@ class ProductCategory(Ordered):
         ("oilPress", "Oil press"),
         ("filterPress", "Filter press"),
         ("storageTank", "Storage tank"),
+        ("pulverizer", "Pulverizer"),
+        ("roaster", "Roaster"),
         ("generic", "Generic machine"),
     ]
 

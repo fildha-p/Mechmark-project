@@ -59,6 +59,39 @@ const productIcons = {
       <path d="M90 118v8M130 118v8M76 126h68" className="icon-base" />
       <path d="M110 22v-12M94 10h32" className="icon-accent" />
     </svg>
+  ),
+  pulverizer: (
+    <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
+      <path d="M36 116h148" className="icon-base" />
+      <path d="M84 8h52l-14 20H98z" />
+      <circle cx="110" cy="46" r="18" />
+      <circle cx="110" cy="46" r="5" className="icon-accent" />
+      <path d="M94 56L70 70" className="icon-detail" />
+      <path d="M62 70h18l6 30H56z" className="icon-detail" />
+      <path d="M100 64v18M120 64v18" />
+      <path d="M90 82h52v22H90z" />
+      <path d="M98 90h22M98 97h22" className="icon-detail" />
+      <circle cx="160" cy="58" r="15" />
+      <circle cx="160" cy="58" r="4" className="icon-accent" />
+      <path d="M142 86l18-13M142 98l24-27M128 46h17" className="icon-detail" />
+      <path d="M94 104v12M138 104v12" />
+    </svg>
+  ),
+  roaster: (
+    <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
+      <path d="M36 116h148" className="icon-base" />
+      <path d="M48 56h108l-8 28c-28 12-64 12-92 0z" />
+      <path d="M58 66h88" className="icon-detail" />
+      <path d="M66 90l-6 24M138 90l6 24M102 96v18" />
+      <path d="M60 56V30h64" />
+      <path d="M92 22h28v16H92zM120 25h22v10h-22" />
+      <path d="M104 38v26" className="icon-detail" />
+      <path d="M92 64h24" className="icon-accent" />
+      <path d="M164 36h26v38h-26z" />
+      <circle cx="172" cy="48" r="3" className="icon-accent" />
+      <circle cx="182" cy="48" r="3" />
+      <path d="M170 62h14M164 70l-12 10" className="icon-detail" />
+    </svg>
   )
 };
 
