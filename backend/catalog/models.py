@@ -4,6 +4,7 @@ Everything the public site shows is editable from the Django admin.
 Empty image/text fields are fine: the frontend shows "coming soon" placeholders.
 """
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import FileExtensionValidator
 from django.db import models
@@ -15,6 +16,9 @@ MAX_PDF_MB = 20
 
 
 def _check_size(file, megabytes):
+    # On Vercel every upload is also capped by the hosting limit (settings.UPLOAD_LIMIT_MB).
+    if settings.UPLOAD_LIMIT_MB:
+        megabytes = min(megabytes, settings.UPLOAD_LIMIT_MB)
     if file and file.size > megabytes * 1024 * 1024:
         raise ValidationError(f"File is too large. Maximum size is {megabytes} MB.")
 

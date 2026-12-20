@@ -62,7 +62,32 @@ python manage.py test catalog
 
 Every list has **sort order** and **is published** so items can be reordered or hidden without deleting.
 
-## Production
+## Production (Vercel)
 
-See `backend/.env.example` for the environment variables (secret key, hosts, CORS, email).
-Set `VITE_API_URL` on the frontend host to the backend URL.
+Two Vercel projects from this one repo:
+
+| Project | Root Directory | What it is |
+| --- | --- | --- |
+| Frontend | `frontend` | The React site. Set `VITE_API_URL` to the backend project's URL. |
+| Backend | `backend` | Django API + admin (`/admin/`), configured by `backend/vercel.json`. |
+
+The backend needs two storage connections (Vercel → Storage tab → connect to the backend project):
+
+- **Neon Postgres** – the database (sets `DATABASE_URL`). Vercel's disk is temporary, so SQLite can't be used.
+- **Vercel Blob** – uploaded images, brochures and videos (sets `BLOB_READ_WRITE_TOKEN`).
+
+Plus `DJANGO_SECRET_KEY` and `CORS_ALLOWED_ORIGINS`; see `backend/.env.example`.
+
+Uploads through the admin are capped at **4 MB** on Vercel (its request limit is 4.5 MB).
+
+**First-time database setup** (run from your PC against the production database): copy the
+backend project's `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` into `backend/.env.vercel`
+(gitignored), then:
+
+```bash
+cd backend
+set -a; . ./.env.vercel; set +a      # Git Bash: load the production variables for this shell only
+python manage.py migrate
+python manage.py seed_content        # site content + brochures (uploaded to Blob)
+python manage.py createsuperuser
+```

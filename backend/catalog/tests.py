@@ -2,13 +2,16 @@ import json
 import shutil
 import tempfile
 from io import StringIO
+from types import SimpleNamespace
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.cache import cache
+from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from .models import Enquiry, ProductCategory, SiteSettings, TeamMember
@@ -199,3 +202,51 @@ class AdminPagesTests(TestCase):
         field = category._meta.get_field("image")
         with self.assertRaises(Exception):
             field.run_validators(SimpleUploadedFile("evil.exe", b"MZ"))
+
+
+class VercelBlobStorageTests(SimpleTestCase):
+    """The production storage, with Vercel's API mocked out."""
+
+    TOKEN = "vercel_blob_rw_AbCStore123_secretpart"
+
+    def storage(self):
+        from .storage import VercelBlobStorage
+
+        return VercelBlobStorage(token=self.TOKEN)
+
+    def test_save_uploads_publicly_and_stores_the_short_pathname(self):
+        result = SimpleNamespace(pathname="products/bxd-900-x1y2.webp")
+        with mock.patch("catalog.storage.blob.put_blob", return_value=result) as put:
+            name = self.storage().save("products/bxd-900.webp", ContentFile(b"img"))
+        self.assertEqual(name, "products/bxd-900-x1y2.webp")
+        args, kwargs = put.call_args
+        self.assertEqual(args, ("products/bxd-900.webp", b"img"))
+        self.assertEqual(kwargs["access"], "public")
+        self.assertTrue(kwargs["add_random_suffix"])
+        self.assertEqual(kwargs["content_type"], "image/webp")
+
+    def test_url_is_built_from_the_store_id(self):
+        self.assertEqual(
+            self.storage().url("products/a b.webp"),
+            "https://abcstore123.public.blob.vercel-storage.com/products/a%20b.webp",
+        )
+
+    def test_delete_removes_the_blob_by_url(self):
+        with mock.patch("catalog.storage.blob.delete_blob") as delete:
+            self.storage().delete("brochures/x.pdf")
+        delete.assert_called_once_with("https://abcstore123.public.blob.vercel-storage.com/brochures/x.pdf")
+
+    def test_rejects_a_token_that_is_not_a_blob_token(self):
+        from .storage import VercelBlobStorage
+
+        with self.assertRaises(ValueError):
+            VercelBlobStorage(token="not-a-token")
+
+    @override_settings(UPLOAD_LIMIT_MB=4)
+    def test_uploads_are_capped_by_the_hosting_limit(self):
+        from django.core.exceptions import ValidationError
+
+        from .models import validate_pdf_size
+
+        with self.assertRaises(ValidationError):
+            validate_pdf_size(SimpleUploadedFile("big.pdf", b"0" * (5 * 1024 * 1024)))
