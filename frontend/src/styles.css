@@ -419,6 +419,12 @@ body.menu-open {
   aspect-ratio: 16 / 9;
 }
 
+/* Machine photos are square on white: show the whole machine, never crop it. */
+.model-card .media-image {
+  object-fit: contain;
+  background: #fff;
+}
+
 .service-card .media-image {
   margin-bottom: 18px;
 }
@@ -957,7 +963,7 @@ body.menu-open {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #f3f3ef;
+  background: #fff; /* product photos are shot on white */
 }
 
 .product-detail-image .media-placeholder {
