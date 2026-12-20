@@ -44,6 +44,7 @@ export default function BlueprintHero() {
           <span className="bp-eyebrow">Designed &amp; built in Kerala</span>
           <strong className="bp-model">{m.model}</strong>
           <span className="bp-name">{m.name}</span>
+          <span className="bp-progress" />
           <span className="bp-sheet">
             Drawing {String(index + 1).padStart(2, "0")} / {String(machines.length).padStart(2, "0")}
           </span>
@@ -67,7 +68,6 @@ export default function BlueprintHero() {
           </svg>
         </div>
       </div>
-      <span className="bp-progress" key={`p${m.slug}`} />
     </div>
   );
 }

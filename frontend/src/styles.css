@@ -447,14 +447,30 @@ body.menu-open {
 .blueprint-hero {
   --bp-cycle: 7.5s; /* keep in step with CYCLE_MS in BlueprintHero.jsx */
   --bp-line: rgba(255, 255, 255, 0.92);
+  /* No panel: the page itself is the backdrop, so the animation has no edges. */
+  background: none;
+  border: 0;
+  overflow: visible;
+  place-items: stretch;
+}
+
+/* The blueprint grid and a warm glow behind the machine, fading out to the page on every side. */
+.blueprint-hero::before {
+  top: 0;
+  right: calc(var(--gutter) * -1);
+  bottom: 0;
+  left: calc(var(--gutter) * -1);
+  width: auto;
+  height: auto;
   background:
+    radial-gradient(ellipse 34% 46% at 66% 50%, rgba(255, 201, 40, 0.09), transparent 70%),
     linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 120px 120px,
     linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 120px 120px,
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 24px 24px,
-    radial-gradient(circle at 68% 45%, rgba(255, 201, 40, 0.1), transparent 45%),
-    linear-gradient(135deg, #191919 0%, #262626 55%, #191919 100%);
-  place-items: stretch;
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 60% 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 58% at 60% 50%, #000 30%, transparent 100%);
+  pointer-events: none;
 }
 
 .bp-cycle {
@@ -465,7 +481,7 @@ body.menu-open {
 
 .bp-copy {
   position: absolute;
-  left: clamp(20px, 7%, 110px);
+  left: 0; /* lines up with the heading below */
   top: 50%;
   display: grid;
   gap: 6px;
@@ -502,9 +518,6 @@ body.menu-open {
 }
 
 .bp-sheet {
-  margin-top: 14px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
   color: rgba(255, 255, 255, 0.5);
   font-family: ui-monospace, Consolas, monospace;
   font-size: 12px;
@@ -578,16 +591,14 @@ body.menu-open {
   animation: bp-lines-dim 1s ease-out 3.2s both;
 }
 
-.bp-progress {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  z-index: 1;
+/* Thin yellow line under the model name that fills over each machine's turn. */
+.bp-copy > .bp-progress {
   width: 100%;
-  height: 6px;
-  background: #fff;
-  opacity: 0.55;
-  transform-origin: left;
+  max-width: 320px;
+  height: 2px;
+  margin: 14px 0 8px;
+  background: linear-gradient(var(--brand), var(--brand)) left / 0% 100% no-repeat, var(--line);
+  opacity: 1;
   animation: bp-progress var(--bp-cycle) linear both;
 }
 
@@ -636,11 +647,8 @@ body.menu-open {
 }
 
 @keyframes bp-progress {
-  from {
-    transform: scaleX(0);
-  }
   to {
-    transform: scaleX(1);
+    background-size: 100% 100%, auto;
   }
 }
 
@@ -666,8 +674,8 @@ body.menu-open {
   stroke-dashoffset: 0;
 }
 
-.blueprint-hero.is-still .bp-progress {
-  display: none;
+.blueprint-hero.is-still .bp-copy > .bp-progress {
+  background-size: 0 0, auto;
 }
 
 @media (max-width: 640px) {
@@ -676,8 +684,18 @@ body.menu-open {
     max-height: none;
   }
 
+  .blueprint-hero::before {
+    right: 0;
+    left: 0;
+  }
+
+  .bp-copy > .bp-progress {
+    display: none;
+  }
+
   .bp-copy {
     top: 6%;
+    left: var(--gutter);
     max-width: 70%;
     gap: 2px;
     transform: none;
