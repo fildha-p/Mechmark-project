@@ -11,6 +11,7 @@ Reads   product-photos/source/{gemini,original}/...   (kept locally, gitignored)
 Writes  assets/images/products/web/<slug>.webp
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +37,12 @@ PHOTOS = {
     "pulverizer-1-head": "original/PULVERIZER 1 HEAD.png",
 }
 
+# Photos shot slightly crooked: degrees to turn them, clockwise. Measured from the machine's
+# vertical frame edges, which should be upright.
+STRAIGHTEN = {
+    "copra-cutter": 2.0,
+}
+
 CANVAS = 1600          # square output, px
 BOX = 1300             # machine fits inside a BOX x BOX square
 FLOOR = 1450           # y of the machine's feet on the canvas
@@ -43,7 +50,7 @@ WORK = 2400            # sources are downscaled to this long side before process
 QUALITY = 84           # WebP quality
 
 
-def load(path: Path) -> np.ndarray:
+def load(path: Path, turn: float = 0.0) -> np.ndarray:
     im = Image.open(path)
     if im.mode in ("RGBA", "LA", "P"):
         im = im.convert("RGBA")
@@ -51,6 +58,8 @@ def load(path: Path) -> np.ndarray:
         bg.alpha_composite(im)
         im = bg
     im = im.convert("RGB")
+    if turn:
+        im = im.rotate(-turn, Image.BICUBIC, expand=True, fillcolor="white")
     im.thumbnail((WORK, WORK), Image.LANCZOS)
     return np.asarray(im).astype(np.float32)
 
@@ -75,8 +84,8 @@ def smoothstep(x, lo, hi):
     return t * t * (3 - 2 * t)
 
 
-def process(src: Path) -> Image.Image:
-    rgb = load(src)
+def process(src: Path, turn: float = 0.0) -> Image.Image:
+    rgb = load(src, turn)
     dist = (255 - rgb).max(axis=2)              # 0 = pure white, higher = further from white
     x0, y0, x1, y1 = machine_box(dist)
 
@@ -125,14 +134,16 @@ def process(src: Path) -> Image.Image:
     return Image.fromarray(out.clip(0, 255).astype(np.uint8))
 
 
-def main():
+def main(only=()):
     OUT.mkdir(parents=True, exist_ok=True)
     for slug, rel in PHOTOS.items():
-        img = process(SRC / rel)
+        if only and slug not in only:
+            continue
+        img = process(SRC / rel, STRAIGHTEN.get(slug, 0.0))
         dest = OUT / f"{slug}.webp"
         img.save(dest, "WEBP", quality=QUALITY, method=6)
         print(f"{slug:22s} {dest.stat().st_size // 1024:5d} KB")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])  # optional: slugs to rebuild, e.g. `python standardise.py copra-cutter`

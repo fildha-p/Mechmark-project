@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ContentProvider, submitEnquiry, useContent } from "./siteContent.jsx";
 import mechmarkLogo from "../../assets/images/mechmark-logo.png";
+import BlueprintHero from "./BlueprintHero.jsx";
 
 const productIcons = {
   dryer: (
@@ -261,15 +262,7 @@ function HeroStage({ hero }) {
       </div>
     );
   }
-  return (
-    <div className="hero-stage" aria-label="Opening animation placeholder">
-      <div className="hero-placeholder-label">
-        <span>Opening animation</span>
-        <strong>Coming soon</strong>
-        <p>The final animation will appear here.</p>
-      </div>
-    </div>
-  );
+  return <BlueprintHero />;
 }
 
 function OpeningHero() {
