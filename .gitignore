@@ -19,3 +19,9 @@ __pycache__/
 
 .DS_Store
 Thumbs.db
+
+# Full-size client and Gemini source photos (large, kept locally only)
+product-photos/source/
+
+# Internal notes for the client (repo is public)
+client-notes/
