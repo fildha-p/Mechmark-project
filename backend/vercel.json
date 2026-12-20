@@ -1,0 +1,7 @@
+{
+  "builds": [{ "src": "mechmark_api/wsgi.py", "use": "@vercel/python" }],
+  "routes": [
+    { "src": "/", "status": 308, "headers": { "Location": "/admin/" } },
+    { "src": "/(.*)", "dest": "mechmark_api/wsgi.py" }
+  ]
+}
