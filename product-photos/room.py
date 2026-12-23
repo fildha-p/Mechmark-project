@@ -23,8 +23,8 @@ W = H = 1600
 FEET = 1455            # y of the lowest foot
 MAX_H, MAX_W = 1150, 1240
 CENTRE = {"copra-cutter": 0.42, "pulverizer-1-head": 0.46}     # position across the photo (default: middle)
-SIZE = {"oil-press-3hp": 0.80, "dehydrator-5-tray": 0.86}      # smaller machines are shown smaller
-CUT_OFF = {"oil-press-2hp"}         # photo ends above the feet: the stand runs out of the picture
+SIZE = {"oil-press-3hp": 0.80, "dehydrator-5-tray": 0.86, "storage-tank-2-taps": 0.92}      # smaller machines are shown smaller
+CUT_OFF = {"oil-press-1hp", "oil-press-2hp", "oil-press-chute"}         # photos end above the feet: the stand runs out of the picture
 TONE = np.array([0.95, 0.955, 0.915], np.float32)       # colour match to the client's picture
 
 

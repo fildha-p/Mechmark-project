@@ -1,101 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import { ContentProvider, submitEnquiry, useContent } from "./siteContent.jsx";
 import mechmarkLogo from "../../assets/images/mechmark-logo.png";
+import dryerDrawing from "../../assets/images/products/drawings/dryer.webp";
+import copraCutterDrawing from "../../assets/images/products/drawings/copra-cutter.webp";
+import oilPressDrawing from "../../assets/images/products/drawings/oil-press.webp";
+import filterPressDrawing from "../../assets/images/products/drawings/filter-press.webp";
+import pulverizerDrawing from "../../assets/images/products/drawings/pulverizer.webp";
+import roasterDrawing from "../../assets/images/products/drawings/roaster.webp";
+import storageTankDrawing from "../../assets/images/products/drawings/storage-tank.webp";
 import BlueprintHero from "./BlueprintHero.jsx";
 
-const productIcons = {
-  dryer: (
-    <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
-      <path d="M40 112h140" className="icon-base" />
-      <path d="M62 14h96v92H62z" />
-      <path d="M110 14v92" className="icon-detail" />
-      <path d="M72 32h28M72 50h28M72 68h28M72 86h28M120 32h28M120 50h28M120 68h28M120 86h28" className="icon-detail" />
-      <path d="M70 106v10M150 106v10" />
-      <path d="M158 30h14v24h-14" />
-      <circle cx="165" cy="42" r="3" className="icon-accent" />
-    </svg>
-  ),
-  copraCutter: (
-    <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
-      <path d="M38 92h148" className="icon-base" />
-      <path d="M58 42h96l14 20v28H72L58 66z" />
-      <path d="M72 90v22M148 90v22M55 112h42M132 112h48" />
-      <path d="M72 42l-18 22v34" />
-      <path d="M92 58h44M88 70h56" className="icon-detail" />
-      <path d="M168 64h24v24h-24z" />
-      <circle cx="144" cy="80" r="10" className="icon-accent" />
-      <path d="M56 88l-20 14" className="icon-detail" />
-    </svg>
-  ),
-  oilPress: (
-    <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
-      <path d="M34 94h154" className="icon-base" />
-      <path d="M78 28h72l-15 34H93z" />
-      <path d="M58 62h92v42H58z" />
-      <path d="M150 66h40v38h-40z" />
-      <path d="M58 74H31l-13 12h40" />
-      <path d="M75 76h55M75 88h55" className="icon-detail" />
-      <path d="M164 76h13M164 88h13" className="icon-detail" />
-      <circle cx="176" cy="100" r="5" className="icon-accent" />
-      <path d="M72 104v14M174 104v14" />
-    </svg>
-  ),
-  filterPress: (
-    <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
-      <path d="M32 94h156" className="icon-base" />
-      <path d="M50 50v52M174 50v52M62 102h100" />
-      <path d="M74 38v48M86 38v48M98 38v48M110 38v48M122 38v48M134 38v48M146 38v48" />
-      <path d="M70 44h82M70 86h82" className="icon-detail" />
-      <circle cx="42" cy="70" r="20" />
-      <path d="M42 50v40M22 70h40" className="icon-accent" />
-      <path d="M62 94l-24 24M162 94l24 24" className="icon-detail" />
-    </svg>
-  ),
-  storageTank: (
-    <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
-      <path d="M72 22h76l12 14v58l-24 24H84L60 94V36z" />
-      <path d="M84 42h52M84 58h52M84 74h52" className="icon-detail" />
-      <path d="M160 52h24M160 76h24M184 48v10M184 72v10" />
-      <path d="M60 52H36M60 76H36M36 48v10M36 72v10" />
-      <path d="M90 118v8M130 118v8M76 126h68" className="icon-base" />
-      <path d="M110 22v-12M94 10h32" className="icon-accent" />
-    </svg>
-  ),
-  pulverizer: (
-    <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
-      <path d="M36 116h148" className="icon-base" />
-      <path d="M84 8h52l-14 20H98z" />
-      <circle cx="110" cy="46" r="18" />
-      <circle cx="110" cy="46" r="5" className="icon-accent" />
-      <path d="M94 56L70 70" className="icon-detail" />
-      <path d="M62 70h18l6 30H56z" className="icon-detail" />
-      <path d="M100 64v18M120 64v18" />
-      <path d="M90 82h52v22H90z" />
-      <path d="M98 90h22M98 97h22" className="icon-detail" />
-      <circle cx="160" cy="58" r="15" />
-      <circle cx="160" cy="58" r="4" className="icon-accent" />
-      <path d="M142 86l18-13M142 98l24-27M128 46h17" className="icon-detail" />
-      <path d="M94 104v12M138 104v12" />
-    </svg>
-  ),
-  roaster: (
-    <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
-      <path d="M36 116h148" className="icon-base" />
-      <path d="M48 56h108l-8 28c-28 12-64 12-92 0z" />
-      <path d="M58 66h88" className="icon-detail" />
-      <path d="M66 90l-6 24M138 90l6 24M102 96v18" />
-      <path d="M60 56V30h64" />
-      <path d="M92 22h28v16H92zM120 25h22v10h-22" />
-      <path d="M104 38v26" className="icon-detail" />
-      <path d="M92 64h24" className="icon-accent" />
-      <path d="M164 36h26v38h-26z" />
-      <circle cx="172" cy="48" r="3" className="icon-accent" />
-      <circle cx="182" cy="48" r="3" />
-      <path d="M170 62h14M164 70l-12 10" className="icon-detail" />
-    </svg>
-  )
+/* The client's line drawings, by the icon name chosen in the admin. */
+const productDrawings = {
+  dryer: dryerDrawing,
+  copraCutter: copraCutterDrawing,
+  oilPress: oilPressDrawing,
+  filterPress: filterPressDrawing,
+  pulverizer: pulverizerDrawing,
+  roaster: roasterDrawing,
+  storageTank: storageTankDrawing
 };
 
+/* For products without a drawing yet. */
 const genericIcon = (
   <svg viewBox="0 0 220 130" role="img" aria-hidden="true">
     <path d="M36 104h148" className="icon-base" />
@@ -310,6 +236,14 @@ function FeaturedStory() {
   );
 }
 
+/* Drawings are stencils filled with the text colour, so they follow the hover colour. */
+function ProductIcon({ icon }) {
+  const drawing = productDrawings[icon];
+  if (!drawing) return genericIcon;
+  const mask = `url("${drawing}")`;
+  return <span className="product-drawing" style={{ maskImage: mask, WebkitMaskImage: mask }} aria-hidden="true" />;
+}
+
 function ProductGrid() {
   const { productFamilies } = useContent();
   return (
@@ -318,8 +252,8 @@ function ProductGrid() {
       <div className="product-icon-grid">
         {productFamilies.map((product) => (
           <a className="product-icon-card" href={`#${product.slug}`} key={product.slug}>
-            {productIcons[product.icon] || genericIcon}
-            <span>{product.title}</span>
+            <ProductIcon icon={product.icon} />
+            <span className="product-icon-name">{product.title}</span>
           </a>
         ))}
       </div>

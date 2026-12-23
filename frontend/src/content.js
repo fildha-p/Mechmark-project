@@ -103,19 +103,8 @@ export const productFamilies = [
     detail:
       "A manual filter press for oil filtration workflows, with a clear plate stack layout, collection tray, hand wheel, and stainless collection tank.",
     features: ["10-10 plate stack", "Manual hand wheel", "Stainless collection tray", "Separate collection tank"]
-  },
-  {
-    title: "Storage Tank",
-    code: "Tank Series",
-    icon: "storageTank",
-    slug: "storage-tank",
-    image: null,
-    models: [],
-    summary: "Stainless storage tank with tall stand, tapered base, and multiple outlet taps.",
-    detail:
-      "A stainless storage tank made for clean holding and controlled outlet flow, supported by a tall stand and tapered bottom section.",
-    features: ["Stainless tank body", "Tapered base", "Multiple outlet taps", "Tall support stand"]
   }
+  // Storage Tank is hidden for now at the client's request.
 ];
 
 export const about = {
