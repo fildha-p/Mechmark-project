@@ -35,6 +35,12 @@ PHOTOS = {
     "copra-cutter": "original/COPRA CUTTER.png",
     "filter-press": "original/FILTER.png",
     "pulverizer-1-head": "original/PULVERIZER 1 HEAD.png",
+    "pulverizer-2-head": "gemini/pulverizer-2-head.jpg",
+    "pulverizer-3-head": "new/pulverizer-3-head.png",
+    "pulverizer-4-head": "new/pulverizer-4-head.png",
+    "oil-press-1hp": "new/oil-press-1hp.png",
+    "oil-press-chute": "original/1 HP OIL MACHINE b.png",
+    "storage-tank-2-taps": "new/storage-tank-2-taps.png",
 }
 
 # Photos shot slightly crooked: degrees to turn them, clockwise. Measured from the machine's

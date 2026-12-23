@@ -128,10 +128,35 @@ FIXES: dict[str, dict[str, list]] = {'copra-cutter': {'keep': [[(0.3941, 0.771),
                                  (0.437, 0.8653), (0.4145, 0.8708), (0.4199, 0.8763), (0.4213, 0.8836),
                                  (0.4001, 0.8918), (0.4001, 0.8995), (0.6018, 0.8995), (0.8, 0.764)],
                                 [(0.26, 0.8247), (0.2983, 0.8388), (0.286, 0.8553), (0.2778, 0.8635),
-                                 (0.2778, 0.8712), (0.26, 0.8712)]]}}
+                                 (0.2778, 0.8712), (0.26, 0.8712)]]},
+ 'pulverizer-2-head': {'keep': [[(0.302, 0.205), (0.34, 0.2), (0.34, 0.221), (0.302, 0.226)],
+                                [(0.302, 0.237), (0.345, 0.233), (0.345, 0.252), (0.302, 0.255)],
+                                [(0.735, 0.168), (0.764, 0.163), (0.767, 0.179), (0.735, 0.185)]],
+                       'drop': [[(0.567, 0.719), (0.584, 0.7175), (0.632, 0.757), (0.606, 0.7635)]],
+                       'shadow': [[(0, 0.66), (0.08, 0.73), (0.2, 0.8), (0.24, 0.815), (0.44, 0.75), (0.5, 0.75),
+                                   (0.6, 0.76), (0.62, 0.72), (0.85, 0.67), (1, 0.6), (1, 1), (0, 1)]]},
+ 'oil-press-1hp': {'keep': [[(0.36, 0.318), (0.43, 0.318), (0.43, 0.352), (0.36, 0.352)]],
+                   'shadow': [[(0.05, 0.72), (0.27, 0.8), (0.97, 0.69), (0.97, 1), (0.05, 1)]]},
+ 'storage-tank-2-taps': {'keep': [[(0.25, 0.123), (0.53, 0.106), (0.715, 0.129), (0.715, 0.142), (0.69, 0.15),
+                                   (0.69, 0.42), (0.55, 0.45), (0.5, 0.475), (0.44, 0.465), (0.31, 0.42),
+                                   (0.28, 0.15), (0.255, 0.142)]],
+                         'drop': [[(0.47, 0.82), (0.496, 0.82), (0.4975, 0.83), (0.504, 0.834), (0.523, 0.831),
+                                   (0.53, 0.842), (0.515, 0.849), (0.5, 0.853), (0.47, 0.855)],
+                                  [(0.545, 0.873), (0.565, 0.868), (0.565, 0.88), (0.54, 0.88)],
+                                  [(0.28, 0.868), (0.292, 0.87), (0.3, 0.879), (0.321, 0.8755), (0.325, 0.868),
+                                   (0.33, 0.89), (0.28, 0.89)],
+                                  [(0.6, 0.885), (0.6595, 0.885), (0.6595, 0.9025), (0.67, 0.908), (0.69, 0.904),
+                                   (0.7, 0.92), (0.6, 0.92)],
+                                  [(0.39, 0.93), (0.4415, 0.93), (0.4415, 0.9535), (0.452, 0.9595),
+                                   (0.474, 0.9545), (0.48, 0.97), (0.39, 0.97)]]},
+ 'pulverizer-3-head': {'keep': [[(0.08, 0.80), (0.14, 0.60), (0.26, 0.64), (0.27, 0.84), (0.16, 0.94), (0.1, 0.89)]]}}
 
 # Lightest shadow treated as background, per photo (lower = removes darker shadows).
 SHADOW = {}
+
+# Photos on a clean digital white: background = every patch at least this light, inside the frame too.
+CLEAN = {"pulverizer-2-head": 247, "pulverizer-3-head": 254, "pulverizer-4-head": 253,
+         "oil-press-1hp": 247, "oil-press-chute": 250, "storage-tank-2-taps": 226}
 
 
 def _polygons(shape, polys):
@@ -163,12 +188,17 @@ def machine_mask(rgb: np.ndarray, slug: str) -> np.ndarray:
         sizes = ndimage.sum(np.ones_like(holes), holes, range(1, n + 1))
         bg |= ndimage.binary_dilation(np.isin(holes, np.flatnonzero(sizes > 900) + 1), iterations=4) & (lo > 235)
 
+    if slug in CLEAN:
+        labels, n = ndimage.label(lo >= CLEAN[slug])
+        sizes = ndimage.sum(np.ones_like(labels), labels, range(1, n + 1))
+        bg = np.isin(labels, np.flatnonzero(sizes > 250) + 1)
+
     fix = FIXES.get(slug, {})
     # Creep over the last bright, colourless pixels up to the machine's real edge.
     rim_ok = (lo > 222) & (chroma < 18)
     if "keep" in fix:
         rim_ok &= ~_polygons(lo.shape, fix["keep"])
-    bg = ndimage.binary_dilation(bg, mask=rim_ok | bg, iterations=9)
+    bg = ndimage.binary_dilation(bg, mask=rim_ok | bg, iterations=1 if slug in CLEAN else 9)
     if "shadow" in fix:         # dark contact shadows: only where marked, only colourless pixels
         zone = _polygons(lo.shape, fix["shadow"]) & (lo > 105) & (chroma < 26)
         bg = ndimage.binary_dilation(bg, mask=zone | bg, iterations=0)
