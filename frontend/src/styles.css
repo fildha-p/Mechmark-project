@@ -419,10 +419,9 @@ body.menu-open {
   aspect-ratio: 16 / 9;
 }
 
-/* Machine photos are square on white: show the whole machine, never crop it. */
+/* Machine photos are square factory scenes: square boxes show them whole. */
 .model-card .media-image {
-  object-fit: contain;
-  background: #fff;
+  aspect-ratio: 1;
 }
 
 .service-card .media-image {
@@ -1208,8 +1207,8 @@ body.menu-open {
 
 .product-detail-hero {
   display: grid;
-  grid-template-columns: minmax(340px, 0.4fr) minmax(0, 0.6fr);
-  min-height: clamp(420px, calc(100vh - 260px), 540px);
+  /* Square photo column, sized so the whole panel fits on screen. */
+  grid-template-columns: minmax(0, 1fr) clamp(420px, calc(100vh - 260px), 600px);
 }
 
 .product-detail-copy {
@@ -1233,8 +1232,9 @@ body.menu-open {
 .product-detail-image {
   display: grid;
   place-items: center;
+  aspect-ratio: 1;
   overflow: hidden;
-  background: #fff; /* product photos are shot on white */
+  background: var(--panel);
 }
 
 .product-detail-image .media-placeholder {
@@ -1244,9 +1244,9 @@ body.menu-open {
 }
 
 .product-detail-image img {
-  max-width: 66%;
-  max-height: 430px;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .product-detail-specs {
@@ -1295,7 +1295,7 @@ body.menu-open {
 }
 
 .model-card .model-media {
-  aspect-ratio: 16 / 9;
+  aspect-ratio: 1;
   min-height: 0;
   border: 0;
   border-bottom: 1px solid var(--line);
@@ -1385,7 +1385,13 @@ body.menu-open {
   }
 
   .product-detail-image {
-    height: 380px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .product-detail-image img {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-position: 50% 68%; /* keeps the machine's top and feet in view */
   }
 
   .product-detail-specs {
@@ -1476,8 +1482,9 @@ body.menu-open {
     border-bottom: 1px solid var(--line);
   }
 
-  .product-detail-image {
-    height: 300px;
+  .product-detail-image,
+  .product-detail-image img {
+    aspect-ratio: 1;
   }
 }
 
