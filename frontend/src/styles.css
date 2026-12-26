@@ -742,6 +742,14 @@ body.menu-open {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
 }
 
+.split-feature-solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.split-feature-solo .brochure-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(380px, 40%)), 1fr));
+}
+
 .split-feature .feature-media {
   width: 100%;
   aspect-ratio: 16 / 9;
