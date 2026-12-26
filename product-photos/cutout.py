@@ -13,6 +13,7 @@ from scipy import ndimage
 # Hand corrections, as polygons in fractions of the photo's width and height.
 #   keep: white parts that belong to the machine      drop: background the rules miss
 #   shadow: areas where grey floor shadow touches the machine
+#   gaps: areas where every large pure-white patch is background seen through the frame
 #   white: small gaps between cables and brackets where the white shows through
 FIXES: dict[str, dict[str, list]] = {'copra-cutter': {'keep': [[(0.3941, 0.771), (0.3874, 0.7949), (0.3681, 0.8151), (0.3394, 0.8286),
                             (0.3054, 0.8333), (0.2715, 0.8286), (0.2427, 0.8151), (0.2235, 0.7949),
@@ -149,14 +150,26 @@ FIXES: dict[str, dict[str, list]] = {'copra-cutter': {'keep': [[(0.3941, 0.771),
                                    (0.7, 0.92), (0.6, 0.92)],
                                   [(0.39, 0.93), (0.4415, 0.93), (0.4415, 0.9535), (0.452, 0.9595),
                                    (0.474, 0.9545), (0.48, 0.97), (0.39, 0.97)]]},
- 'pulverizer-3-head': {'keep': [[(0.08, 0.80), (0.14, 0.60), (0.26, 0.64), (0.27, 0.84), (0.16, 0.94), (0.1, 0.89)]]}}
+ 'pulverizer-3-head': {'keep': [[(0.08, 0.80), (0.14, 0.60), (0.26, 0.64), (0.27, 0.84), (0.16, 0.94), (0.1, 0.89)]]},
+ 'roaster-electric': {'gaps': [[(0.3, 0.25), (0.63, 0.225), (0.64, 0.32), (0.3, 0.345)], [(0.72, 0.32), (0.81, 0.32), (0.81, 0.4), (0.745, 0.4)]], 'drop': [[(0.46, 0.7622), (0.4664, 0.7676), (0.4771, 0.7708), (0.4899, 0.7724), (0.5048, 0.7711), (0.5155, 0.7676), (0.521, 0.7622), (0.5219, 0.7542), (0.539, 0.7542), (0.539, 0.7973), (0.4514, 0.7973), (0.4514, 0.7542), (0.4595, 0.7542)], [(0.6521, 0.8164), (0.6525, 0.8333), (0.6585, 0.8388), (0.6692, 0.8429), (0.6841, 0.8455), (0.6841, 0.8499), (0.6222, 0.8499), (0.6222, 0.8164)], [(0.3545, 0.8691), (0.3549, 0.8761), (0.3618, 0.8818), (0.3746, 0.8854), (0.3895, 0.8863), (0.4066, 0.885), (0.4173, 0.8809), (0.4237, 0.8739), (0.4241, 0.8627), (0.4386, 0.8627), (0.4386, 0.893), (0.3477, 0.893), (0.3477, 0.8691)]]},
+ 'roaster-gas': {'gaps': [[(0.2445, 0.1916), (0.3233, 0.1884), (0.3233, 0.3814), (0.2445, 0.3945)]], 'shadow': [[(0.3014, 0.7675), (0.9056, 0.7872), (0.9056, 0.905), (0.3014, 0.905)]]},
+ 'roaster-firewood': {'gaps': [[(0.247, 0.2268), (0.294, 0.1825), (0.3515, 0.1751), (0.5135, 0.1308), (0.5448, 0.1899), (0.6441, 0.2102), (0.746, 0.1788), (0.6441, 0.3025), (0.6336, 0.4373), (0.362, 0.4373), (0.3515, 0.3782), (0.2836, 0.3542)]], 'keep': [[(0.646, 0.6509), (0.66, 0.617), (0.674, 0.6113), (0.742, 0.7132), (0.724, 0.7217), (0.69, 0.7302), (0.646, 0.6608)], [(0.5161, 0.2766), (0.5422, 0.2766), (0.5422, 0.3006), (0.5161, 0.3006)]], 'shadow': [[(0.29, 0.795), (0.7, 0.795), (0.7, 0.92), (0.29, 0.92)]]}}
 
 # Lightest shadow treated as background, per photo (lower = removes darker shadows).
 SHADOW = {}
 
 # Photos on a clean digital white: background = every patch at least this light, inside the frame too.
 CLEAN = {"pulverizer-2-head": 247, "pulverizer-3-head": 254, "pulverizer-4-head": 253,
-         "oil-press-1hp": 247, "oil-press-chute": 250, "storage-tank-2-taps": 226}
+         "oil-press-1hp": 247, "oil-press-3hp-stand": 250, "storage-tank-2-taps": 226}
+
+# Closed cabinets and light steel on clean white: only white joined to the photo's edge is
+# background, so pale panels and trays inside the machine stay.
+OUTER = {"copra-cutter-steel": 236, "roaster-electric": 218, "roaster-gas": 218, "roaster-firewood": 205}
+OUTER |= dict.fromkeys(["eldr-bxd-900", "eldr-bxd-1500", "eldr-3-4430-30", "eldr-4-4430-40", "eldr-5s-4430-50",
+                        "eldr-5-6044-80", "eldr-8-6044-120", "eldr-10-6044-160", "eldr-12-6044-190",
+                        "eldr-16-6044-250", "eldr-16dc-6044-250", "eldr-24-6044-380", "eldr-24dc-6044-380",
+                        "eldr-28dc-6044-450", "eldr-16-9160-500", "eldr-22-9160-750", "eldr-30-9160-1000",
+                        "eldr-30-12265-1500", "eldr-45-12260-2000"], 250)
 
 
 def _polygons(shape, polys):
@@ -193,15 +206,26 @@ def machine_mask(rgb: np.ndarray, slug: str) -> np.ndarray:
         sizes = ndimage.sum(np.ones_like(labels), labels, range(1, n + 1))
         bg = np.isin(labels, np.flatnonzero(sizes > 250) + 1)
 
+    if slug in OUTER:
+        labels, _ = ndimage.label(lo >= OUTER[slug])
+        rim = np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]])
+        bg = np.isin(labels, np.unique(rim[rim > 0]))
+
     fix = FIXES.get(slug, {})
     # Creep over the last bright, colourless pixels up to the machine's real edge.
     rim_ok = (lo > 222) & (chroma < 18)
     if "keep" in fix:
         rim_ok &= ~_polygons(lo.shape, fix["keep"])
-    bg = ndimage.binary_dilation(bg, mask=rim_ok | bg, iterations=1 if slug in CLEAN else 9)
+    bg = ndimage.binary_dilation(bg, mask=rim_ok | bg, iterations=1 if slug in CLEAN or slug in OUTER else 9)
     if "shadow" in fix:         # dark contact shadows: only where marked, only colourless pixels
         zone = _polygons(lo.shape, fix["shadow"]) & (lo > 105) & (chroma < 26)
         bg = ndimage.binary_dilation(bg, mask=zone | bg, iterations=0)
+    if "gaps" in fix:
+        zone = _polygons(lo.shape, fix["gaps"])
+        labels, n = ndimage.label(zone & (lo >= 238) & (chroma < 18))
+        sizes = ndimage.sum(np.ones_like(labels), labels, range(1, n + 1))
+        gap = np.isin(labels, np.flatnonzero(sizes > lo.size * 2e-5) + 1)
+        bg |= ndimage.binary_dilation(gap, mask=gap | (zone & (lo > 170) & (chroma < 26)), iterations=4)
     if "drop" in fix:
         bg |= _polygons(lo.shape, fix["drop"])
     if "white" in fix:          # gaps too small for the rules: every white pixel inside goes
