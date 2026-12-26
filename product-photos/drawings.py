@@ -20,8 +20,8 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / "source" / "drawings"
 OUT = HERE.parent / "assets" / "images" / "products" / "drawings"
 
-SHOWN = 190                 # height on the page, px
-BOX = (285, SHOWN)          # largest size on the page; files are twice that for sharp screens
+SHOWN = 100                 # height on the page, px
+BOX = (170, SHOWN)          # largest size on the page; files are twice that for sharp screens
 EXTRA = 0.8                 # added line width on the page, px
 
 # Areas to blank, in source pixels: another company's name on the pulverizer's plate.

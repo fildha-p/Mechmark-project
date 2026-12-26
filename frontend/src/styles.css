@@ -755,13 +755,13 @@ body.menu-open {
 
 .product-icon-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .product-icon-card {
   position: relative;
   display: grid;
-  min-height: 290px;
+  min-height: 210px;
   place-items: center;
   align-content: center;
   gap: 16px;
@@ -795,8 +795,8 @@ body.menu-open {
 }
 
 .product-drawing {
-  width: min(285px, 100%);
-  height: 190px;
+  width: min(170px, 100%);
+  height: 100px;
   background: currentColor;
   -webkit-mask: center / contain no-repeat;
   mask: center / contain no-repeat;
@@ -1341,6 +1341,10 @@ body.menu-open {
     display: none;
   }
 
+  .product-icon-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .footer-columns {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1454,11 +1458,7 @@ body.menu-open {
   }
 
   .product-icon-card {
-    min-height: 210px;
-  }
-
-  .product-drawing {
-    height: 130px;
+    min-height: 170px;
   }
 
   .product-icon-name {
