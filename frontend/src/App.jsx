@@ -335,6 +335,96 @@ function ProductDetail({ product }) {
   );
 }
 
+/* [words](#section) and [words](https://...) become links; anything else stays plain text. */
+function InlineText({ text }) {
+  return text.split(/(\[[^\]]+\]\((?:#|https?:\/\/)[^)\s]*\))/).map((part, index) => {
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (!link) return part;
+    return (
+      <a href={link[2]} key={index} {...(isExternal(link[2]) ? { target: "_blank", rel: "noreferrer" } : {})}>
+        {link[1]}
+      </a>
+    );
+  });
+}
+
+function ListItem({ text }) {
+  const label = text.match(/^([^:[\]]{2,40}): (.+)$/);
+  if (!label) return <InlineText text={text} />;
+  return (
+    <>
+      <strong>{label[1]}:</strong> <InlineText text={label[2]} />
+    </>
+  );
+}
+
+/* Article text as typed in the admin: "## " heading, "- " bullet, blank line between paragraphs. */
+function ArticleBody({ text }) {
+  const blocks = [];
+  let open = null; // paragraph or list still being filled
+  for (const raw of (text || "").split(/\r?\n/)) {
+    const line = raw.trim();
+    const type = !line ? null : line.startsWith("## ") ? "h" : /^[-•] /.test(line) ? "ul" : "p";
+    if (!type) {
+      if (open?.type !== "ul") open = null; // blank lines between bullets keep one list
+    } else if (type === "h") {
+      blocks.push({ type, lines: [line.slice(3)] });
+      open = null;
+    } else {
+      if (open?.type !== type) blocks.push((open = { type, lines: [] }));
+      open.lines.push(type === "ul" ? line.slice(2) : line);
+    }
+  }
+  return blocks.map(({ type, lines }, index) => {
+    if (type === "h") return <h2 key={index}>{lines[0]}</h2>;
+    if (type === "p") return <p key={index}><InlineText text={lines.join(" ")} /></p>;
+    return (
+      <ul key={index}>
+        {lines.map((item) => (
+          <li key={item}><ListItem text={item} /></li>
+        ))}
+      </ul>
+    );
+  });
+}
+
+function ArticlePage({ post }) {
+  return (
+    <article className="product-detail-page article-page">
+      <nav className="product-breadcrumb" aria-label="Breadcrumb">
+        <a href="#top" aria-label="Home">
+          <HomeIcon />
+        </a>
+        <span>/</span>
+        <strong>Blog</strong>
+      </nav>
+
+      <div className="product-detail-hero">
+        <div className="product-detail-copy">
+          <p className="eyebrow">From the Mechmark blog</p>
+          <h1>{post.title}</h1>
+          {post.text && <p>{post.text}</p>}
+        </div>
+        <div className="product-detail-image">
+          {post.image ? (
+            <img src={post.image} alt={post.title} />
+          ) : (
+            <MediaPlaceholder label="Article image coming soon" />
+          )}
+        </div>
+      </div>
+
+      <div className="article-body">
+        <ArticleBody text={post.body} />
+        <div className="article-actions">
+          <a className="btn btn-primary" href="#contact">Enquire now</a>
+          <a className="btn btn-secondary" href="#products">View all products</a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function AboutBlock() {
   const { about } = useContent();
   return (
@@ -638,10 +728,14 @@ function Footer() {
   );
 }
 
-function useHashProduct(productFamilies) {
+/* The page named in the address: #<product slug> or #blog/<article slug>. Anything else is the homepage. */
+function useHashPage(productFamilies, posts) {
   const read = () => {
     const hash = window.location.hash.replace("#", "");
-    return productFamilies.find((product) => product.slug === hash) || null;
+    const product = productFamilies.find((item) => item.slug === hash);
+    if (product) return { key: hash, product };
+    const post = posts.find((item) => `blog/${item.slug}` === hash);
+    return post ? { key: hash, post } : null;
   };
   const [selected, setSelected] = useState(read);
 
@@ -651,33 +745,35 @@ function useHashProduct(productFamilies) {
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [productFamilies]);
+  }, [productFamilies, posts]);
 
   return selected;
 }
 
 function Site() {
-  const { productFamilies } = useContent();
-  const selectedProduct = useHashProduct(productFamilies);
-  const selectedSlug = selectedProduct?.slug;
+  const { productFamilies, posts } = useContent();
+  const page = useHashPage(productFamilies, posts);
+  const pageKey = page?.key;
 
   useEffect(() => {
-    if (selectedSlug) {
+    if (pageKey) {
       window.scrollTo({ top: 0, behavior: "auto" });
     } else {
-      // Returning from a product page to a homepage anchor: scroll to that section.
+      // Returning from a product or article page to a homepage anchor: scroll to that section.
       const id = window.location.hash.replace("#", "");
       const target = id && document.getElementById(id);
       if (target) target.scrollIntoView();
     }
-  }, [selectedSlug]);
+  }, [pageKey]);
 
   return (
     <>
       <Header />
       <main>
-        {selectedProduct ? (
-          <ProductDetail product={selectedProduct} />
+        {page?.product ? (
+          <ProductDetail product={page.product} />
+        ) : page?.post ? (
+          <ArticlePage post={page.post} />
         ) : (
           <>
             <OpeningHero />

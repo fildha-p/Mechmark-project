@@ -45,9 +45,44 @@ export const featured = {
   title: "Coconut Oil Production: Start a Profitable Business with a Small Budget",
   text: "Coconut oil is a versatile, high-demand product used in cooking, cosmetics and wellness. Here is how a compact Mechmark oil processing setup can get a small unit running.",
   image: null,
-  href: "https://mechmark.in/Start-a-Profitable-Business-with-a-Small-Budget.html",
+  href: "#blog/coconut-oil-production-small-budget",
   cta: "Read more"
 };
+
+/* Article pages (#blog/<slug>). Body: blank line = new paragraph, "## " = heading, "- " = bullet. */
+export const posts = [
+  {
+    title: featured.title,
+    slug: "coconut-oil-production-small-budget",
+    text: featured.text,
+    image: null,
+    body: `Coconut oil is used every day in cooking, skincare and haircare, so it is in steady demand. With the right equipment and approach, a coconut oil business can start small and still be profitable. This guide shows how to begin on a small budget, with the Mechmark Mini Commercial Oil Mill as the key tool.
+
+## Why coconut oil?
+
+Coconut oil has grown in popularity because it is so versatile. It is rich in medium-chain fatty acids, and it is also a natural moisturiser, which is why it is used in skincare and haircare products as well as in the kitchen. One product can serve several markets.
+
+## Starting on a small budget
+
+Starting a coconut oil business does not have to be expensive. Start small and scale up as your business grows:
+
+- Business plan: Write down your goals, target market and budget. This keeps you focused and helps you make informed decisions from the start.
+- Equipment: Invest in the essentials first. The [Mechmark Mini Commercial Oil Mill](#mco3-oil-press) is a compact, efficient machine designed for small-scale oil extraction.
+- Clean production: Our machines have heaters for optimal oil extraction, and are designed to keep the oil mill hygienic and clean.
+- Marketing: Keep costs low with social media, word of mouth and partnerships with local businesses to reach your target market.
+
+## Why the Mechmark Mini Commercial Oil Mill?
+
+- Compact design: It fits into small spaces, which makes it ideal for small-scale production.
+- Easy to use: Simple controls make it easy to operate, even for beginners.
+- Hygienic and clean: It is designed to keep the oil mill clean, for high-quality oil.
+- Cost-effective: A practical choice for entrepreneurs starting on a small budget.
+
+## Invest in quality, invest in success
+
+With the right machine, a clear plan and hard work, you can build a thriving business that offers high-quality coconut oil to your customers. [Talk to our team](#contact) and we will help you choose the right setup.`
+  }
+];
 
 export const productFamilies = [
   {
@@ -178,6 +213,7 @@ export const fallbackContent = {
   company,
   hero,
   featured,
+  posts,
   productFamilies,
   about,
   stats,

@@ -144,6 +144,20 @@ class BlogPostAdmin(admin.ModelAdmin):
     list_filter = ("is_published", "is_featured")
     prepopulated_fields = {"slug": ("title",)}
     search_fields = ("title", "excerpt", "body")
+    fieldsets = (
+        (None, {"fields": ("title", "slug", "excerpt", "image")}),
+        (
+            "Article",
+            {
+                "fields": ("body",),
+                "description": (
+                    "Leave an empty line between paragraphs. Start a line with ## for a heading, or with - for a "
+                    "bullet point (words before a colon are shown bold). Link: [words](#contact) or [words](https://...)."
+                ),
+            },
+        ),
+        ("Publishing", {"fields": ("is_published", "is_featured", "published_at", "external_url")}),
+    )
     preview = thumb("image")
 
 

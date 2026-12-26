@@ -14,7 +14,7 @@ from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
-from .models import Enquiry, ProductCategory, SiteSettings, TeamMember
+from .models import BlogPost, Enquiry, ProductCategory, SiteSettings, TeamMember
 
 TEMP_MEDIA = tempfile.mkdtemp(prefix="mechmark-test-media-")
 
@@ -55,6 +55,17 @@ class SiteContentApiTests(TestCase):
         self.assertEqual(len(data["brochures"]), 4)
         self.assertTrue(data["brochures"][0][1].endswith(".pdf"))
         self.assertEqual(data["featured"]["cta"], "Read more")
+
+    def test_article_opens_on_our_own_site(self):
+        data = self.get_site()
+        self.assertEqual(data["featured"]["href"], f"#blog/{data['posts'][0]['slug']}")
+        self.assertIn("## ", data["posts"][0]["body"])
+
+    def test_article_with_external_url_links_out(self):
+        BlogPost.objects.update(external_url="https://example.com/article")
+        data = self.get_site()
+        self.assertEqual(data["featured"]["href"], "https://example.com/article")
+        self.assertEqual(data["posts"], [])
 
     def test_empty_media_is_null_for_placeholders(self):
         data = self.get_site()
