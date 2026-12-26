@@ -34,6 +34,16 @@ def paragraphs(text):
     return [p.strip() for p in (text or "").replace("\r\n", "\n").split("\n\n") if p.strip()]
 
 
+def post_to_dict(request, post):
+    return {
+        "title": post.title,
+        "slug": post.slug,
+        "text": post.excerpt,
+        "body": post.body,
+        "image": media_url(request, post.image),
+    }
+
+
 def product_to_dict(request, product):
     return {
         "name": product.name,
@@ -93,6 +103,8 @@ def site_content(request):
             ],
         },
         "featured": None,
+        # Articles with their own page (#blog/<slug>); posts with an external URL link out instead.
+        "posts": [post_to_dict(request, p) for p in BlogPost.objects.filter(is_published=True, external_url="")],
         "productFamilies": [category_to_dict(request, c) for c in categories],
         "about": {
             "eyebrow": "About Mechmark",

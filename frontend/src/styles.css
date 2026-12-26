@@ -1265,6 +1265,61 @@ body.menu-open {
   object-fit: cover;
 }
 
+/* ---------- Article page ---------- */
+
+.article-page .product-detail-copy h1 {
+  font-size: clamp(34px, 2.9vw, 46px);
+}
+
+.article-body {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(36px, 5vw, 64px) 0;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.article-body h2 {
+  margin: 40px 0 12px;
+  font-size: clamp(28px, 2.6vw, 36px);
+}
+
+.article-body p,
+.article-body ul {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.article-body ul {
+  padding-left: 22px;
+}
+
+.article-body li {
+  margin-bottom: 10px;
+}
+
+.article-body li::marker {
+  color: var(--brand);
+}
+
+.article-body strong {
+  color: var(--text);
+}
+
+.article-body p a,
+.article-body li a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
 .product-detail-specs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
