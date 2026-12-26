@@ -23,8 +23,21 @@ W = H = 1600
 FEET = 1455            # y of the lowest foot
 MAX_H, MAX_W = 1150, 1240
 CENTRE = {"copra-cutter": 0.42, "pulverizer-1-head": 0.46}     # position across the photo (default: middle)
-SIZE = {"oil-press-3hp": 0.80, "dehydrator-5-tray": 0.86, "storage-tank-2-taps": 0.92}      # smaller machines are shown smaller
-CUT_OFF = {"oil-press-1hp", "oil-press-2hp", "oil-press-chute"}         # photos end above the feet: the stand runs out of the picture
+SIZE = {"oil-press-3hp": 0.80, "dehydrator-5-tray": 0.86, "storage-tank-2-taps": 0.92,
+        "pulverizer-1-head": 0.88, "copra-cutter-steel": 0.88,
+        "oil-press-1hp": 0.80, "oil-press-2hp": 0.90}      # smaller machines are shown smaller
+CUT_OFF = {"oil-press-1hp", "oil-press-2hp", "oil-press-3hp-stand"}         # photos end above the feet: the stand runs out of the picture
+# Dryers are sized against each other. (cabinet height in cm, length of its front corner edge in
+# the photo as a fraction of the photo's height). Heights are the client's figures; 5S, 10, 16DC, 24DC
+# and 28DC are worked out from models with the same trays.
+CABINET = {
+    "eldr-3-4430-30": (54, .3625), "eldr-4-4430-40": (64, .3625), "eldr-5s-4430-50": (74, .405),
+    "eldr-5-6044-80": (74, .350), "eldr-8-6044-120": (104, .450), "eldr-10-6044-160": (126, .485),
+    "eldr-12-6044-190": (148, .5075), "eldr-16-6044-250": (108, .340), "eldr-16dc-6044-250": (108, .370),
+    "eldr-24-6044-380": (149, .4225), "eldr-24dc-6044-380": (149, .4875), "eldr-28dc-6044-450": (170, .425),
+    "eldr-16-9160-500": (120, .325), "eldr-22-9160-750": (150, .450), "eldr-30-9160-1000": (200, .5475),
+    "eldr-30-12265-1500": (200, .4925), "eldr-45-12260-2000": (200, .489)}
+SIZE |= {"eldr-bxd-900": 0.84, "eldr-bxd-1500": 0.97, "eldr-30-9160-1000": 0.96, "eldr-45-12260-2000": 1.10, "eldr-24dc-6044-380": 1.08}
 TONE = np.array([0.95, 0.955, 0.915], np.float32)       # colour match to the client's picture
 
 
@@ -46,10 +59,13 @@ def place(slug: str) -> Image.Image:
     ys, xs = np.nonzero(alpha > 0.5)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     k = min(MAX_H / (y1 - y0), MAX_W / (x1 - x0))
+    if slug in CABINET:         # true order of sizes, evened out so the smallest is still easy to see
+        cm, edge = CABINET[slug]
+        k = 950 * (cm / 200) ** 0.6 / (edge * rgb.shape[0])
     k *= SIZE.get(slug, 1.0)
     feet = FEET
     if slug in CUT_OFF:
-        k, feet = 1330 / (y1 - y0), H + 4
+        k, feet = SIZE.get(slug, 1.0) * 1330 / (y1 - y0), H + 4
     ox, oy = W * CENTRE.get(slug, 0.5) - k * (x0 + x1) / 2, feet - k * y1
 
     def warp(ch, fill):
