@@ -494,7 +494,7 @@ function TeamSection() {
 function Catalogues() {
   const { brochures, catalogueImage } = useContent();
   return (
-    <section className="section split-feature" id="catalogues">
+    <section className={`section split-feature${catalogueImage ? "" : " split-feature-solo"}`} id="catalogues">
       <div className="split-feature-copy">
         <p className="eyebrow">Product catalogues</p>
         <h2>Download our brochures</h2>
@@ -508,7 +508,8 @@ function Catalogues() {
           ))}
         </div>
       </div>
-      <Media className="feature-media" src={catalogueImage} alt="Mechmark machinery" label="Video coming soon" />
+      {/* Hidden until an image is uploaded for it in the admin. */}
+      {catalogueImage && <Media className="feature-media" src={catalogueImage} alt="Mechmark machinery" />}
     </section>
   );
 }
