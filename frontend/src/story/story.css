@@ -1,0 +1,329 @@
+/* Coconut-to-oil opening. The section is tall; its stage stays pinned under the header while it scrolls. */
+.story {
+  --stage-h: calc(100vh - var(--header-h));
+  position: relative;
+  height: 1050vh;
+  border-bottom: 6px solid var(--brand);
+}
+
+/* The header is a little shorter on phones. */
+@media (max-width: 640px) {
+  .story {
+    --header-h: 65px;
+  }
+}
+
+@supports (height: 1svh) {
+  .story {
+    --stage-h: calc(100svh - var(--header-h));
+  }
+}
+
+.story-stage {
+  position: sticky;
+  top: var(--header-h);
+  height: var(--stage-h);
+  overflow: hidden;
+  container: story / size;
+  background: radial-gradient(120% 90% at 65% 40%, #323232, var(--bg) 55%, #1c1c1c);
+}
+
+.story.is-short {
+  height: auto;
+}
+
+.is-short .story-stage {
+  position: relative;
+  top: 0;
+}
+
+.story-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.story-caption {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: min(36%, 520px);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.story-caption a {
+  pointer-events: auto;
+}
+
+.story-title {
+  margin: 0;
+  color: var(--brand);
+  font-family: var(--font-heading);
+  font-size: clamp(36px, min(7.6cqw, 19cqh), 132px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.is-intro .story-title,
+.is-soft .story-title {
+  color: var(--text);
+}
+
+.is-intro .story-title {
+  font-size: clamp(34px, min(7cqw, 18cqh), 120px);
+}
+
+.is-soft .story-title {
+  font-size: clamp(30px, min(5.4cqw, 14cqh), 92px);
+}
+
+.story-text {
+  max-width: 34ch;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: clamp(17px, 1.35cqw, 21px);
+}
+
+.story-machine {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 2px solid var(--brand);
+  font-weight: 600;
+}
+
+a.story-machine:hover {
+  color: var(--brand);
+}
+
+.story-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 30px;
+  font-weight: 600;
+}
+
+.story-hint::before {
+  width: 2px;
+  height: 44px;
+  content: "";
+  background: linear-gradient(var(--brand) 50%, var(--line) 0) 0 0 / 100% 200%;
+  animation: story-hint 1.8s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+@keyframes story-hint {
+  from {
+    background-position: 0 100%;
+  }
+
+  to {
+    background-position: 0 -100%;
+  }
+}
+
+/* Dry - Cut - Press - Filter: a line that fills with oil. */
+.story-rail {
+  position: absolute;
+  top: 50%;
+  right: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: min(48%, 380px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 600 17px/1 var(--font-heading);
+  opacity: 0;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.story-rail::before,
+.story-rail::after {
+  position: absolute;
+  top: 8px;
+  right: 5px;
+  bottom: 8px;
+  width: 2px;
+  content: "";
+  background: var(--line);
+}
+
+.story-rail::after {
+  background: var(--brand);
+  transform: scaleY(var(--oil, 0));
+  transform-origin: top;
+}
+
+.story-rail li {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  color: #a0a09a;
+}
+
+.story-rail li::after {
+  width: 12px;
+  height: 12px;
+  content: "";
+  background: #4a4a4a;
+  border-radius: 50%;
+}
+
+.story-rail li.is-on {
+  color: var(--text);
+}
+
+.story-rail li.is-on::after {
+  background: var(--brand);
+}
+
+.story-button {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 24px;
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--text);
+  background: rgba(38, 38, 38, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font: 600 17px/1 var(--font-heading);
+  cursor: pointer;
+}
+
+.story-button:hover {
+  border-color: var(--brand);
+}
+
+/* Phone held sideways */
+@container story (max-height: 440px) and (min-aspect-ratio: 105/100) {
+  .story-text {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .story-machine {
+    margin-top: 10px;
+    padding-top: 7px;
+    font-size: 14px;
+  }
+
+  .story-hint {
+    margin-top: 10px;
+  }
+
+  .story-hint::before {
+    height: 22px;
+  }
+
+  .story-rail {
+    top: 40%;
+    height: 50%;
+    font-size: 14px;
+  }
+
+  .story-button {
+    bottom: 10px;
+  }
+}
+
+/* Upright: machine above, words below. scene.js uses the same 1.05 split. */
+@container story (max-aspect-ratio: 105/100) {
+  .story-caption {
+    right: var(--gutter);
+    bottom: 4cqh;
+    left: var(--gutter);
+    justify-content: flex-end;
+    width: auto;
+  }
+
+  .story-title {
+    font-size: min(17cqw, 11cqh);
+  }
+
+  .is-intro .story-title {
+    font-size: min(15cqw, 10cqh);
+  }
+
+  .is-soft .story-title {
+    font-size: min(12.5cqw, 8.4cqh);
+  }
+
+  .story-text {
+    margin-top: 10px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .story-machine {
+    margin-top: 12px;
+    padding-top: 8px;
+  }
+
+  .story-hint {
+    margin-top: 14px;
+  }
+
+  .story-hint::before {
+    height: 30px;
+  }
+
+  .story-rail {
+    top: 20px;
+    right: calc(var(--gutter) + 112px);
+    left: var(--gutter);
+    flex-direction: row;
+    height: auto;
+    font-size: 15px;
+    transform: none;
+  }
+
+  .story-rail li {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .story-rail li:first-child {
+    align-items: flex-start;
+  }
+
+  .story-rail li:last-child {
+    align-items: flex-end;
+  }
+
+  .story-rail::before,
+  .story-rail::after {
+    top: auto;
+    right: 6px;
+    bottom: 5px;
+    left: 6px;
+    width: auto;
+    height: 2px;
+  }
+
+  .story-rail::after {
+    transform: scaleX(var(--oil, 0));
+    transform-origin: left;
+  }
+
+  .story-button {
+    top: 14px;
+    bottom: auto;
+  }
+}
