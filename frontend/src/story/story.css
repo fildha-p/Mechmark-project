@@ -210,6 +210,12 @@ a.story-machine:hover {
   border-color: var(--brand);
 }
 
+.story-button.is-play {
+  color: var(--brand-dark);
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
 /* Phone held sideways */
 @container story (max-height: 440px) and (min-aspect-ratio: 105/100) {
   .story-text {
@@ -266,6 +272,7 @@ a.story-machine:hover {
   }
 
   .story-text {
+    max-width: min(34ch, 76cqw); /* leaves room for the oil running down beside it */
     margin-top: 10px;
     font-size: 17px;
     line-height: 1.4;
