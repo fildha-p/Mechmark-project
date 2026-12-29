@@ -179,9 +179,10 @@ export default function CoconutStory() {
             Skip intro
           </button>
         )}
-        {short && !reducedMotion() && (
-          <button type="button" className="story-button" onClick={replay}>
-            Watch again
+        {/* With "reduce motion" on, the story never starts by itself, but it can still be asked for. */}
+        {short && (
+          <button type="button" className={`story-button${reducedMotion() ? " is-play" : ""}`} onClick={replay}>
+            {reducedMotion() ? "Watch animation" : "Watch again"}
           </button>
         )}
       </div>
