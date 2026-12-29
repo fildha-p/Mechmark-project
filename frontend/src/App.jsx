@@ -8,7 +8,7 @@ import filterPressDrawing from "../../assets/images/products/drawings/filter-pre
 import pulverizerDrawing from "../../assets/images/products/drawings/pulverizer.webp";
 import roasterDrawing from "../../assets/images/products/drawings/roaster.webp";
 import storageTankDrawing from "../../assets/images/products/drawings/storage-tank.webp";
-import BlueprintHero from "./BlueprintHero.jsx";
+import CoconutStory from "./story/CoconutStory.jsx";
 
 /* The client's line drawings, by the icon name chosen in the admin. */
 const productDrawings = {
@@ -181,35 +181,37 @@ function HeroStage({ hero }) {
       </div>
     );
   }
-  if (hero.image) {
-    return (
-      <div className="hero-stage hero-stage-media">
-        <img src={hero.image} alt="Mechmark machinery" />
-      </div>
-    );
-  }
-  return <BlueprintHero />;
+  return (
+    <div className="hero-stage hero-stage-media">
+      <img src={hero.image} alt="Mechmark machinery" />
+    </div>
+  );
 }
 
 function OpeningHero() {
   const { hero } = useContent();
+  const uploaded = hero.animation || hero.image;
   return (
-    <section className="hero-section" id="top">
-      <HeroStage hero={hero} />
-      <div className="hero-intro">
-        <h1>{hero.title}</h1>
-        {hero.text && <p>{hero.text}</p>}
-        {hero.quickLinks?.length > 0 && (
-          <div className="hero-actions">
-            {hero.quickLinks.map((link) => (
-              <a className="btn btn-primary" href={link.href} key={link.label}>
-                {link.label}
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
+    <div id="top">
+      {/* An animation or picture uploaded in the admin replaces the coconut story. */}
+      {!uploaded && <CoconutStory />}
+      <section className="hero-section" id="intro">
+        {uploaded && <HeroStage hero={hero} />}
+        <div className="hero-intro">
+          <h1>{hero.title}</h1>
+          {hero.text && <p>{hero.text}</p>}
+          {hero.quickLinks?.length > 0 && (
+            <div className="hero-actions">
+              {hero.quickLinks.map((link) => (
+                <a className="btn btn-primary" href={link.href} key={link.label}>
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }
 
@@ -751,15 +753,46 @@ function useHashPage(productFamilies, posts) {
   return selected;
 }
 
+/* The opening story is much shorter once seen, so the browser's own Back position would be wrong.
+   When a link leaves the homepage, note where the page was, measured from the end of the story. */
+function useHomePlace() {
+  useEffect(() => {
+    const onClick = (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const link = event.target.closest?.('a[href^="#"]');
+      const intro = document.getElementById("intro");
+      if (!link || !intro || document.getElementById(link.getAttribute("href").slice(1))) return;
+      window.history.scrollRestoration = "manual";
+      window.history.replaceState({ introTop: intro.getBoundingClientRect().top }, "");
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+}
+
+/* Back on the homepage with the Back button: returns true if it went to the noted place. */
+function returnToHomePlace() {
+  const introTop = window.history.state?.introTop;
+  const intro = document.getElementById("intro");
+  if (typeof introTop !== "number" || !intro) return false;
+  const inStory = introTop > window.innerHeight * 0.6;
+  const top = inStory ? 0 : window.scrollY + intro.getBoundingClientRect().top - introTop;
+  window.scrollTo({ top, behavior: "instant" });
+  window.history.replaceState(null, "");
+  window.history.scrollRestoration = "auto";
+  return true;
+}
+
 function Site() {
   const { productFamilies, posts } = useContent();
   const page = useHashPage(productFamilies, posts);
   const pageKey = page?.key;
+  useHomePlace();
 
   useEffect(() => {
     if (pageKey) {
       window.scrollTo({ top: 0, behavior: "auto" });
-    } else {
+    } else if (!returnToHomePlace()) {
       // Returning from a product or article page to a homepage anchor: scroll to that section.
       const id = window.location.hash.replace("#", "");
       const target = id && document.getElementById(id);
